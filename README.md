@@ -17,6 +17,7 @@ flashcart's memory card:
 | Acekard 2/2i | generic | |
 | Datel Games 'n' Music | generic | |
 | DSTT | generic | |
+| TTi Upgrade Revolution (nds-tti.com, T9-V1.1) | tti-t9 | |
 | EDGEi | generic | |
 | EX4DS | ex4ds | |
 | EZ-Flash Parallel | generic | |

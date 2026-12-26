@@ -65,6 +65,7 @@ NDSROM_AK2		:= dist/generic/akmenu4.nds
 NDSROM_DSONE	:= dist/generic/scfw.sc
 NDSROM_DSONE_SDHC	:= dist/dsonesdhc/scfw.sc
 NDSROM_DSTT		:= dist/generic/ttmenu.dat
+NDSROM_TTI_T9		:= dist/tti-t9/ttmenu.dat
 NDSROM_EDGEI	:= dist/generic/dsedgei.dat
 NDSROM_EX4DS	:= dist/ex4ds/_ds_menu.dat
 NDSROM_EZ5		:= dist/generic/ez5sys.bin
@@ -105,6 +106,7 @@ all: arm9plus \
 	$(NDSROM_DSONE) \
 	$(NDSROM_DSONE_SDHC) \
 	$(NDSROM_DSTT) \
+	$(NDSROM_TTI_T9) \
 	$(NDSROM_EDGEI) \
 	$(NDSROM_EX4DS) \
 	$(NDSROM_EZ5) \
@@ -385,6 +387,27 @@ $(NDSROM_DSTT): $(NDSROM) $(NDSROM_DSTT_DLDI)
 	@$(MKDIR) -p $(@D)
 	@echo "  DLDI    $@"
 	$(_V)$(CP) $(NDSROM) $@
+	$(_V)$(DLDIPATCH) patch $(NDSROM_DSTT_DLDI) $@
+
+.PHONY: tti-t9
+tti-t9: $(NDSROM_TTI_T9)
+
+build/tti_t9_pad.bin: source/misc/tti_t9_pad.s
+	@$(MKDIR) -p $(@D)
+	@echo "  PAD     $@"
+	$(_V)$(CC) -c $< -o build/tti_t9_pad.o
+	$(_V)$(OBJCOPY) -O binary -j .rodata build/tti_t9_pad.o $@
+
+# Load the prefix 512 bytes before the original ARM9 entry point.
+$(NDSROM_TTI_T9): arm9 arm7 build/tti_t9_pad.bin $(NDSROM_DSTT_DLDI)
+	@$(MKDIR) -p $(@D)
+	@echo "  NDSTOOL $@"
+	$(_V)cat build/tti_t9_pad.bin build/arm9.bin > build/arm9_tti_t9.bin
+	$(_V)$(NDSTOOL) -c $@ \
+		-9 build/arm9_tti_t9.bin -7 build/arm7.bin \
+		-r7 0x2380000 -e7 0x2380000 \
+		-r9 0x2000250 -e9 0x2000450 -h 0x200 -pass
+	@echo "  DLDI    $@"
 	$(_V)$(DLDIPATCH) patch $(NDSROM_DSTT_DLDI) $@
 
 $(NDSROM_MOONSHL2): arm9_moonshl2 arm7
